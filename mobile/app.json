@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "Catamenia",
+    "slug": "catamenia",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.catamenia.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F8F3EF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.catamenia.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F8F3EF",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Catamenia reads your mess or tiffin menu from a photo you choose.",
+          "cameraPermission": "Catamenia reads your mess or tiffin menu from a photo you take.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#B9607E"
+        }
+      ]
+    ],
+    "scheme": "catamenia",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

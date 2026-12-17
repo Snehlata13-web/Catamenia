@@ -1,0 +1,16 @@
+# `sam build && sam deploy` uses these. New AWS accounts made from India are placed in Sydney (ap-southeast-2).
+version = 0.1
+
+[default.global.parameters]
+stack_name = "catamenia"
+
+[default.build.parameters]
+cached = true
+parallel = true
+
+[default.deploy.parameters]
+region = "ap-southeast-2"
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true
+confirm_changeset = true
+parameter_overrides = "Stage=prod AiEnabled=true"

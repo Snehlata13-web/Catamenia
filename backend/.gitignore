@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.local/
+.aws-sam/
+samconfig.local.toml
+*.crt
+*.pem
+.DS_Store
