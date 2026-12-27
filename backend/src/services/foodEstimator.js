@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { env } from '../config/env.js';
 import { NUTRIENT_KEYS } from '../data/dishes.js';
 import { batchGet, batchWrite } from '../db/index.js';
-import { generateJson } from './ai/bedrock.js';
+import { generateJson } from './ai/index.js';
 
 // Each menu analysis estimates at most this many new foods, so a long or junk menu cannot burn the AI quota.
 const MAX_NEW_ESTIMATES = 8;

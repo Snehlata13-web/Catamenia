@@ -1,7 +1,7 @@
-import { Agent, BedrockModel, tool } from '@strands-agents/sdk';
+import { Agent, tool } from '@strands-agents/sdk';
 import { z } from 'zod';
 import { env } from '../../config/env.js';
-import { bedrockModels } from '../ai/bedrock.js';
+import { aiModels, createAgentModel } from '../ai/index.js';
 import { coachOutputSchema } from './coachSchema.js';
 
 const SYSTEM_PROMPT = `You are a warm, practical women's health nutritionist and fitness coach for Indian women.
@@ -30,6 +30,8 @@ Rules:
   skipping chilled items, and keep movement indoors.
 - Never mention or change medicines, and never contradict the safety notes.
 - Use affordable Indian food words (katori, roti, sabzi, dal). Write in the requested language.`;
+
+
 
 const noInput = z.object({});
 
@@ -67,7 +69,7 @@ function planTools(context) {
 
 async function coachWithModel(context, modelId) {
   const agent = new Agent({
-    model: new BedrockModel({ region: env.BEDROCK_REGION, modelId, temperature: 0.6, maxTokens: 4096 }),
+    model: await createAgentModel(modelId, { temperature: 0.6, maxTokens: 4096 }),
     systemPrompt: SYSTEM_PROMPT,
     tools: planTools(context),
     structuredOutputSchema: coachOutputSchema,
@@ -83,11 +85,12 @@ async function coachWithModel(context, modelId) {
 }
 
 /**
- * A Strands agent on Bedrock writes the coaching: it reads the computed plan through tools and returns
- * the coach schema. Tries the fallback model when the main one fails; throws so the caller can fall back
+ * A Strands agent (Bedrock or Gemini, see AI_PROVIDER) writes the coaching: it reads the computed plan
+ * through tools and returns the coach schema. Tries the fallback model when the main one fails; throws so the caller can fall back
  * to the rule-based coach.
  */
-export async function writeAiCoaching(context, { models = bedrockModels() } = {}) {
+export async function writeAiCoaching(context, { models } = {}) {
+  models ??= await aiModels();
   const failures = [];
   for (const model of models) {
     try {

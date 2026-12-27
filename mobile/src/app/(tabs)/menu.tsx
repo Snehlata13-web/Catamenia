@@ -57,7 +57,7 @@ export default function MenuScreen() {
   // Only days the user has edited since the last save; everything else shows the saved menu.
   const [edits, setEdits] = useState<Partial<WeeklyMenu>>({});
   const [justSaved, setJustSaved] = useState(false);
-  const [scannedDay, setScannedDay] = useState<MenuDayKey | null>(null);
+  const [scannedDays, setScannedDays] = useState<MenuDayKey[]>([]);
 
   const saved = menu.data?.[day] ?? EMPTY_DAY;
   const current = edits[day] ?? saved;
@@ -66,15 +66,26 @@ export default function MenuScreen() {
   if (menu.isPending) return <LoadingView />;
   if (menu.isError) return <ErrorView message={menu.error.message} onRetry={() => menu.refetch()} />;
 
-  const dirty = JSON.stringify(current) !== JSON.stringify(saved);
-  // Meals the photo shows replace what is typed; meals it does not show are left as they are.
-  const fillFromPhoto = (scanned: DayMenu) => {
+  const changedMenus = Object.fromEntries(
+    Object.entries(edits).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(menu.data[key as MenuDayKey] ?? EMPTY_DAY)),
+  ) as Partial<Record<MenuDayKey, DayMenu>>;
+  const hasUnsavedChanges = Object.keys(changedMenus).length > 0;
+  // Each day's detected meals replace its saved text; meals not detected are left unchanged.
+  const fillFromPhoto = (scanned: Partial<Record<MenuDayKey, DayMenu>>) => {
     setJustSaved(false);
-    setScannedDay(day);
+    const days = Object.keys(scanned) as MenuDayKey[];
+    setScannedDays(days);
     setEdits((all) => {
-      const base = all[day] ?? saved;
-      const filled = Object.fromEntries(MEAL_SLOTS.map(({ value: slot }) => [slot, scanned[slot] || base[slot]])) as DayMenu;
-      return { ...all, [day]: filled };
+      const next = { ...all };
+      for (const scannedDay of days) {
+        const scannedMenu = scanned[scannedDay];
+        if (!scannedMenu) continue;
+        const base = all[scannedDay] ?? menu.data[scannedDay] ?? EMPTY_DAY;
+        next[scannedDay] = Object.fromEntries(
+          MEAL_SLOTS.map(({ value: slot }) => [slot, scannedMenu[slot] || base[slot]]),
+        ) as DayMenu;
+      }
+      return next;
     });
   };
   const update = (slot: MealSlot, value: string) => {
@@ -83,11 +94,11 @@ export default function MenuScreen() {
   };
   const save = () =>
     saveMenu.mutate(
-      { [day]: current },
+      changedMenus,
       {
         onSuccess: () => {
-          setEdits(({ [day]: _saved, ...rest }) => rest);
-          setScannedDay(null);
+          setEdits({});
+          setScannedDays([]);
           setJustSaved(true);
           haptic('success');
         },
@@ -112,8 +123,12 @@ export default function MenuScreen() {
           ))}
         </ScrollView>
         <AppText variant="caption" style={{ marginTop: -space.sm }}>{dayNote(day, today, todayHasOwn)}</AppText>
-        <MenuScanButton onScanned={fillFromPhoto} />
-        {scannedDay === day && dirty ? <AppText variant="caption" color={colors.mint} style={{ marginTop: -space.sm }}>Filled from your photo. Check it, then save.</AppText> : null}
+        <MenuScanButton day={day} onScanned={fillFromPhoto} />
+        {scannedDays.length > 0 ? (
+          <AppText variant="caption" color={colors.mint} style={{ marginTop: -space.sm }}>
+            {scannedDays.length > 1 ? 'Week menu filled from your photo. Review each day, then save.' : 'Filled from your photo. Check it, then save.'}
+          </AppText>
+        ) : null}
         <DayNutrition nutrition={nutrition} />
         <Animated.View key={day} entering={FadeIn.duration(250)} style={{ gap: space.md }}>
           {MEAL_SLOTS.map((slot, index) => (
@@ -129,15 +144,15 @@ export default function MenuScreen() {
           ))}
         </Animated.View>
       </Screen>
-      {dirty || justSaved ? (
+      {hasUnsavedChanges || justSaved ? (
         <Animated.View entering={FadeInDown.duration(300)} exiting={nativeExit(FadeOutDown.duration(200))} style={styles.saveBar}>
           <Button
-            title={justSaved && !dirty ? 'Saved' : 'Save menu'}
-            icon={justSaved && !dirty ? 'checkmark' : 'arrow-forward'}
-            variant={justSaved && !dirty ? 'soft' : 'primary'}
+            title={justSaved && !hasUnsavedChanges ? 'Saved' : 'Save menu'}
+            icon={justSaved && !hasUnsavedChanges ? 'checkmark' : 'arrow-forward'}
+            variant={justSaved && !hasUnsavedChanges ? 'soft' : 'primary'}
             onPress={save}
             loading={saveMenu.isPending}
-            disabled={!dirty}
+            disabled={!hasUnsavedChanges}
           />
         </Animated.View>
       ) : null}

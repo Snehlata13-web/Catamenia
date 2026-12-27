@@ -1,7 +1,7 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { api, ApiError } from './api';
-import type { DayMenu } from './types';
+import type { DayMenu, MenuDayKey } from './types';
 
 export type PhotoSource = 'camera' | 'library';
 
@@ -29,10 +29,10 @@ async function shrink(asset: ImagePicker.ImagePickerAsset) {
 }
 
 /** Uploads the photo straight to S3 with a short-lived URL, then asks the API to read the menu from it. */
-export async function scanMenuPhoto(asset: ImagePicker.ImagePickerAsset): Promise<DayMenu> {
+export async function scanMenuPhoto(asset: ImagePicker.ImagePickerAsset, day: MenuDayKey): Promise<Partial<Record<MenuDayKey, DayMenu>>> {
   const { key, uploadUrl, headers } = await api.scanUploadUrl('image/jpeg');
   const photo = await (await fetch(await shrink(asset))).blob();
   const upload = await fetch(uploadUrl, { method: 'PUT', headers, body: photo }).catch(() => null);
   if (!upload?.ok) throw new ApiError(0, 'The photo did not upload. Check your internet and try again.');
-  return (await api.scanMenu(key)).menu;
+  return api.scanMenu(key, day);
 }

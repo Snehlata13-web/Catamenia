@@ -12,7 +12,7 @@ from one codebase. You sign in with Amazon Cognito (email + 6-digit code), and t
 - **Cycle:** cycle ring, month calendar showing logged, predicted and fertile days, a guide to the four phases, and
   period history.
 - **Menu:** mess or home menu for every day or for each weekday, with quick-add chips and "Scan menu photo"
-  (camera or gallery; the menu read from the photo fills the editor to check and save).
+  (camera or gallery; weekly timetables fill each visible day's editor for review and saving).
 - **You:** profile stats and settings for each section, morning reminders (installed app only), sign out, delete account.
 - **Daily check-in (the + button):** sleep, bedtime, energy, stress, symptoms, movement and water. It rebuilds today's plan.
 - **Log period:** pick start and end dates on the calendar, plus flow.

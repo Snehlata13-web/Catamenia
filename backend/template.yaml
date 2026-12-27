@@ -13,7 +13,7 @@ Parameters:
     Type: String
     Default: 'true'
     AllowedValues: ['true', 'false']
-    Description: Use Bedrock for coaching, food estimates and menu photos. 'false' uses the rule-based coach only.
+    Description: Use AI (see AiProvider) for coaching, food estimates and menu photos. 'false' uses the rule-based coach only.
   BedrockModelId:
     Type: String
     Default: apac.amazon.nova-pro-v1:0
@@ -24,6 +24,22 @@ Parameters:
   BedrockVisionModelId:
     Type: String
     Default: apac.amazon.nova-lite-v1:0
+  AiProvider:
+    Type: String
+    Default: bedrock
+    AllowedValues: [bedrock, gemini]
+    Description: Model provider for the AI features. The AWS Free plan blocks Bedrock; 'gemini' needs GeminiApiKey.
+  GeminiApiKey:
+    Type: String
+    Default: ''
+    NoEcho: true
+    Description: Gemini API key (only used when AiProvider is gemini).
+  GeminiModelId:
+    Type: String
+    Default: gemini-3.5-flash-lite
+  GeminiFallbackModelId:
+    Type: String
+    Default: gemini-3.1-flash-lite
   CorsOrigin:
     Type: String
     Default: '*'
@@ -44,6 +60,10 @@ Globals:
         AI_ENABLED: !Ref AiEnabled
         BEDROCK_MODEL_ID: !Ref BedrockModelId
         BEDROCK_FALLBACK_MODEL_ID: !Ref BedrockFallbackModelId
+        AI_PROVIDER: !Ref AiProvider
+        GEMINI_API_KEY: !Ref GeminiApiKey
+        GEMINI_MODEL_ID: !Ref GeminiModelId
+        GEMINI_FALLBACK_MODEL_ID: !Ref GeminiFallbackModelId
         BEDROCK_VISION_MODEL_ID: !Ref BedrockVisionModelId
         MENU_SCAN_BUCKET: !Ref MenuScanBucket
         CORS_ORIGIN: !Ref CorsOrigin

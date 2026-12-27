@@ -27,6 +27,11 @@ const envSchema = z.object({
 
   // Bedrock needs AWS credentials, so locally the app uses rule-based coaching unless this is turned on.
   AI_ENABLED: flag,
+  AI_PROVIDER: z.enum(['bedrock', 'gemini']).default('bedrock'),
+  GEMINI_API_KEY: optionalString,
+  GEMINI_MODEL_ID: z.string().default('gemini-3.5-flash-lite'),
+  // Tried when the main Gemini model fails or runs out of quota; set to an empty value to disable.
+  GEMINI_FALLBACK_MODEL_ID: z.string().default('gemini-3.1-flash-lite'),
   BEDROCK_REGION: optionalString,
   // Cross-region inference profiles; `apac.` serves Sydney and Mumbai, `us.` serves US regions.
   BEDROCK_MODEL_ID: z.string().default('apac.amazon.nova-pro-v1:0'),

@@ -70,30 +70,63 @@ describe('menu photo scan', () => {
     textractSend.mockResolvedValue({ Blocks: LINES });
     const priya = await signedInUser(app);
     const { key } = await uploadedPhoto(priya);
-    const { body } = await priya.post('/api/menu/scan', { key }).expect(200);
+    const { body } = await priya.post('/api/menu/scan', { key, day: 'mon' }).expect(200);
 
-    expect(body).toEqual({ source: 'textract', menu: { breakfast: 'Poha, Chai', lunch: 'Rajma, Rice', snack: '', dinner: 'Roti, Dal' } });
+    const mondayMenu = { breakfast: 'Poha, Chai', lunch: 'Rajma, Rice', snack: '', dinner: 'Roti, Dal' };
+    expect(body).toEqual({ source: 'textract', menu: mondayMenu, menus: { mon: mondayMenu } });
     expect(textractSend.mock.calls[0][0].input).toEqual({ Document: { S3Object: { Bucket: 'menu-photos', Name: key } } });
     expect(s3Send.mock.calls.map(([cmd]) => cmd.name)).toContain('DeleteObject');
     expect((await priya.get('/api/menu').expect(200)).body.menu.default).toBeNull();
   });
 
-  it('lets Bedrock tidy the Textract lines when AI is on', async () => {
+  it('extracts distinct menus for multiple weekdays from one photo', async () => {
     env.AI_ENABLED = true;
     textractSend.mockResolvedValue({ Blocks: LINES });
-    generateJson.mockResolvedValue({ data: { breakfast: 'Poha, Chai', lunch: 'Rajma, Rice', snack: '', dinner: 'Roti, Dal' } });
+    const mondayMenu = { breakfast: 'Aloo Paratha', lunch: 'Dal, Rice', snack: 'Chai', dinner: 'Roti, Sabzi' };
+    const tuesdayMenu = { breakfast: 'Poha', lunch: 'Rajma, Rice', snack: 'Fruit', dinner: 'Khichdi' };
+    const emptyMenu = { breakfast: '', lunch: '', snack: '', dinner: '' };
+    const generatedMenus = {
+      default: emptyMenu,
+      mon: mondayMenu,
+      tue: tuesdayMenu,
+      wed: emptyMenu,
+      thu: emptyMenu,
+      fri: emptyMenu,
+      sat: emptyMenu,
+      sun: emptyMenu,
+    };
+    generateJson.mockResolvedValue({ data: generatedMenus });
     const priya = await signedInUser(app);
-    await priya.post('/api/menu/scan', { key: (await uploadedPhoto(priya)).key }).expect(200);
-    expect(generateJson.mock.calls[0][0].prompt).toContain('Lunch: Rajma, Rice');
+    const { body } = await priya.post('/api/menu/scan', { key: (await uploadedPhoto(priya)).key, day: 'mon' }).expect(200);
+
+    expect(body).toEqual({ source: 'bedrock', menu: mondayMenu, menus: { mon: mondayMenu, tue: tuesdayMenu } });
+    expect(generateJson.mock.calls[0][0].prompt).toContain('every distinct day');
+    expect(generateJson.mock.calls[0][0].prompt).toContain('Selected day key: mon');
+    expect(generateJson.mock.calls[0][0].systemInstruction).toMatch(/Never copy one day's food into another day/);
+    expect(generateJson.mock.calls[0][0].images[0]).toMatchObject({ format: 'jpeg' });
+    expect(generateJson.mock.calls[0][0].schema.parse(generatedMenus)).toEqual(generatedMenus);
   });
 
   it('falls back to Bedrock reading the photo when Textract is not on the account plan', async () => {
     env.AI_ENABLED = true;
     textractSend.mockRejectedValue(Object.assign(new Error('not subscribed'), { name: 'SubscriptionRequiredException' }));
-    generateJson.mockResolvedValue({ data: { breakfast: 'Idli', lunch: '', snack: '', dinner: '' } });
+    const mondayMenu = { breakfast: 'Idli', lunch: '', snack: '', dinner: '' };
+    const emptyMenu = { breakfast: '', lunch: '', snack: '', dinner: '' };
+    generateJson.mockResolvedValue({
+      data: {
+        default: emptyMenu,
+        mon: mondayMenu,
+        tue: emptyMenu,
+        wed: emptyMenu,
+        thu: emptyMenu,
+        fri: emptyMenu,
+        sat: emptyMenu,
+        sun: emptyMenu,
+      },
+    });
     const priya = await signedInUser(app);
-    const { body } = await priya.post('/api/menu/scan', { key: (await uploadedPhoto(priya)).key }).expect(200);
-    expect(body).toMatchObject({ source: 'bedrock', menu: { breakfast: 'Idli' } });
+    const { body } = await priya.post('/api/menu/scan', { key: (await uploadedPhoto(priya)).key, day: 'mon' }).expect(200);
+    expect(body).toMatchObject({ source: 'bedrock', menu: mondayMenu, menus: { mon: mondayMenu } });
     expect(generateJson.mock.calls[0][0].images[0]).toMatchObject({ format: 'jpeg' });
   });
 

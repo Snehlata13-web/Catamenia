@@ -36,7 +36,7 @@ export function menuRoutes({ analyzeLimiter, scanLimiter }) {
   });
 
   router.post('/scan', scanLimiter, validate({ body: scanMenuBody }), async (req, res) => {
-    res.json(await scanMenuPhoto(req.userId, req.valid.body.key, await getTodayForUser(req.userId)));
+    res.json(await scanMenuPhoto(req.userId, req.valid.body.key, await getTodayForUser(req.userId), req.valid.body.day));
   });
 
   return router;

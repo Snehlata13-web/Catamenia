@@ -3,12 +3,18 @@ import { Platform, View } from 'react-native';
 import { ApiError } from '@/lib/api';
 import { pickMenuPhoto, scanMenuPhoto, type PhotoSource } from '@/lib/menuScan';
 import { colors, space } from '@/lib/theme';
-import type { DayMenu } from '@/lib/types';
+import type { DayMenu, MenuDayKey } from '@/lib/types';
 import { BottomSheet } from './BottomSheet';
 import { AppText, Button, haptic } from './ui';
 
-/** "Scan menu photo": camera or gallery, then the menu read from it fills the editor for her to check. */
-export function MenuScanButton({ onScanned }: { onScanned: (menu: DayMenu) => void }) {
+/** "Scan menu photo": camera or gallery, then the detected day menus fill the editors for review. */
+export function MenuScanButton({
+  day,
+  onScanned,
+}: {
+  day: MenuDayKey;
+  onScanned: (menus: Partial<Record<MenuDayKey, DayMenu>>) => void;
+}) {
   const [choosing, setChoosing] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +26,7 @@ export function MenuScanButton({ onScanned }: { onScanned: (menu: DayMenu) => vo
       const photo = await pickMenuPhoto(source);
       if (!photo) return;
       setScanning(true);
-      onScanned(await scanMenuPhoto(photo));
+      onScanned(await scanMenuPhoto(photo, day));
       haptic('success');
     } catch (scanError) {
       setError(scanError instanceof ApiError ? scanError.message : 'Could not read this photo. Please try again.');

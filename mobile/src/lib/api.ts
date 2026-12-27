@@ -1,6 +1,6 @@
 import { API_URL } from './apiUrl';
 import { refreshSession, signOut, validIdToken } from './auth';
-import type { CycleStatus, DailyLog, DayMenu, Dish, MenuNutrition, PeriodEntry, Plan, Profile, User, WeeklyMenu } from './types';
+import type { CycleStatus, DailyLog, DayMenu, Dish, MenuDayKey, MenuNutrition, PeriodEntry, Plan, Profile, User, WeeklyMenu } from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -80,6 +80,13 @@ export const api = {
 
   scanUploadUrl: (contentType: 'image/jpeg' | 'image/png') =>
     request<{ key: string; uploadUrl: string; headers: Record<string, string> }>('POST', '/menu/scan/upload-url', { contentType }),
-  scanMenu: (key: string) => request<{ menu: DayMenu; source: 'textract' | 'bedrock' }>('POST', '/menu/scan', { key }),
+  scanMenu: async (key: string, day: MenuDayKey) => {
+    const result = await request<{
+      menu: DayMenu;
+      menus?: Partial<Record<MenuDayKey, DayMenu>>;
+      source: 'textract' | 'bedrock' | 'gemini';
+    }>('POST', '/menu/scan', { key, day });
+    return result.menus ?? { [day]: result.menu };
+  },
   savePushToken: (token: string) => request<void>('PUT', '/profile/push-token', { token }),
 };

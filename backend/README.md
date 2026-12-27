@@ -10,7 +10,7 @@ cycle phase into one plan:
 - **Cycle-synced workout**: 15–25 minutes, bodyweight only, fits a hostel room (indoors in winter mode)
 - **Sleep fix** and **health tips** (winter versions in winter mode)
 - **Safety alerts**: for example 90+ days without a period, or heavy bleeding
-- **Menu photo scan**: a photo of the menu board fills in the day's menu
+- **Menu photo scan**: a weekly timetable fills each visible weekday's menu for review and saving
 - **Morning reminders** with a period heads-up, as push notifications
 
 Everything except the written coaching is computed. The written parts come from a **Strands agent on Amazon
@@ -77,8 +77,7 @@ Needs the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-sta
 ```bash
 aws configure                # access key of an IAM user (or `aws configure sso`), region ap-southeast-2
 cd backend
-sam build                    # bundles both Lambdas with esbuild
-sam deploy                   # first time: review the change set and answer y
+sam build && sam deploy      # deploy only if the Lambda build succeeds
 ```
 
 The outputs give `ApiUrl` (for the app's `EXPO_PUBLIC_API_URL`), `UserPoolId`, `UserPoolClientId`,
@@ -114,7 +113,7 @@ Dates are `YYYY-MM-DD` in the user's timezone (default `Asia/Kolkata`). Errors l
 | GET | `/menu/today` | Today's menu (weekday, else `default`) |
 | POST | `/menu/analyze` | `{ menu }` → per-meal and daily nutrition vs targets, with healthier swaps. Foods outside the catalogue are estimated once by Bedrock and cached for everyone |
 | POST | `/menu/scan/upload-url` | `{ contentType: "image/jpeg" }` → `{ key, uploadUrl, headers }` to PUT the photo to S3 |
-| POST | `/menu/scan` | `{ key }` → `{ menu, source: "textract" \| "bedrock" }`, a draft menu (nothing is saved) |
+| POST | `/menu/scan` | `{ key, day? }` → `{ menu, menus, source }`; scans all visible weekdays into a draft (nothing is saved) |
 | POST | `/plans/today` | Get or create today's plan. `{ regenerate?: true, menu?: {…} }` rebuilds it (limited per day) |
 | GET | `/plans/today`, `/plans/:date` | A saved plan |
 | GET | `/plans?from&to` | History with `done` / `total` task counts |

@@ -111,7 +111,10 @@ export const dateRangeQuery = z
   .refine((q) => !q.from || !q.to || q.from <= q.to, '"from" must be on or before "to"');
 
 export const scanUploadBody = z.object({ contentType: z.enum(['image/jpeg', 'image/png']) });
-export const scanMenuBody = z.object({ key: z.string().min(1).max(200) });
+export const scanMenuBody = z.object({
+  key: z.string().min(1).max(200),
+  day: z.enum(['default', ...WEEKDAYS]).optional(),
+});
 
 // Expo push tokens look like ExponentPushToken[xxxxxxxx].
 export const pushTokenBody = z.object({ token: z.string().regex(/^Expo(nent)?PushToken\[[\w-]+\]$/, 'Not an Expo push token') });
