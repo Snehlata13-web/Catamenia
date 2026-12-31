@@ -1,148 +1,149 @@
 # Catamenia
 
-**Catamenia ek daily cycle-synced lifestyle coach hai Indian women ke liye.**
+**A daily cycle-synced lifestyle coach for Indian women.**
 
-Har din app menu, extra food budget, cycle phase, sleep aur symptoms ko milakar ek practical plan deti hai:
+Catamenia turns a user's menu, extra food budget, cycle phase, sleep, and symptoms into a practical daily plan:
 
-- aaj kya khana aur kya avoid karna hai
-- kaunse cheap add-ons budget ke andar useful rahenge
-- cycle ke hisaab se ek light workout
-- simple sleep habit
-- period aur symptoms ke liye safety nudges
+- What to eat and avoid from the available menu
+- Affordable food add-ons that fit the user's budget
+- A cycle-aware workout
+- A simple sleep habit
+- Safety nudges related to periods and symptoms
 
-Catamenia prevention ke liye hai: hormones aur PCOS/PCOD risk ko lower karne me lifestyle support deti hai. Ye diagnosis nahi karti, medicines mention nahi karti, aur app mein medical disclaimer visible rehta hai.
+Catamenia is a prevention-focused lifestyle app. It supports healthy habits that may help lower the risk of hormonal imbalance and PCOS/PCOD. It does not diagnose conditions or recommend medicines, and the app always displays a medical disclaimer.
 
-## App ka daily flow
+## Daily app flow
 
 ```text
-Welcome / Sign up / Email code
-          |
-          v
-      Onboarding
-  health signs -> period -> food -> budget
+Welcome / Sign up / Email confirmation code
+                    |
+                    v
+                Onboarding
+  health signs -> last period -> food -> budget
   -> workout -> about you
-          |
-          v
-      Today tab
-  cycle ring -> plan -> progress -> add-ons
-  -> workout -> sleep habit -> safety
-          |
-          +----> Check-in (+) -> sleep, symptoms,
-          |                      stress, movement, water
-          |                      -> today's plan refresh
-          |
-          +----> Day Plan -> complete timed timeline
-          |
-          +----> Log period -> period history update
+                    |
+                    v
+                 Today tab
+  cycle phase -> daily plan -> progress -> add-ons
+  -> workout -> sleep habit -> safety alerts
+                    |
+                    +----> Check-in (+)
+                    |      sleep, symptoms, stress,
+                    |      movement, water
+                    |      -> refresh today's plan
+                    |
+                    +----> Day Plan -> full daily timeline
+                    |
+                    +----> Log period -> cycle history
 
 Cycle tab: phases, calendar, predicted period
-Menu tab:  everyday/weekday menu, quick add, photo scan
+Menu tab: everyday/weekday menu, quick add, photo scan
 You tab: profile, winter mode, reminders, account
 ```
 
 ### Main screens
 
-| Area | Kya karta hai |
+| Area | Purpose |
 |---|---|
-| Welcome & auth | Sign up, email confirmation code, sign in aur sign out |
-| Onboarding | 6 steps mein health signs, last period, diet, budget, workout aur basic profile collect karta hai |
-| Today | Aaj ka cycle phase, nutrition insight, meal guidance, budget add-ons, workout aur sleep habit |
-| Day Plan | Poore din ka timeline: wake, breakfast, lunch, snack, move, dinner aur wind down |
-| Cycle | Four cycle phases, monthly calendar, period history aur next period estimate |
-| Menu | Daily menu aur Mon-Sun menus; meal text quick-add aur menu photo scan support |
-| Check-in | Sleep, bedtime, energy, stress, symptoms, activity aur water update |
-| Log period | Period start/end, flow aur notes save karta hai |
-| You | Profile edit, winter mode, reminders aur account deletion |
+| Welcome and auth | Sign up, confirm an email address, sign in, and sign out |
+| Onboarding | Six steps for health signs, last period, diet, budget, workout, and basic profile |
+| Today | Cycle phase, nutrition insight, meal guidance, budget add-ons, workout, and sleep habit |
+| Day Plan | Full timeline: wake, breakfast, lunch, snack, movement, dinner, and wind down |
+| Cycle | Four cycle phases, monthly calendar, period history, and next-period estimate |
+| Menu | Everyday and weekday menus, meal quick-add, and menu photo scanning |
+| Check-in | Update sleep, bedtime, energy, stress, symptoms, activity, and water |
+| Log period | Save period start/end dates, flow, and notes |
+| You | Edit profile, set winter mode and reminders, or delete the account |
 
 ## Tech stack
 
 | Part | Technology |
 |---|---|
 | Mobile | Expo SDK 58, React Native 0.88, Expo Router, TypeScript |
-| State/data | TanStack React Query |
+| State and data | TanStack React Query |
 | Backend | Node.js 22, Express 5, Zod validation |
-| AWS deploy | Lambda, API Gateway, DynamoDB, Cognito, S3, Textract, Bedrock/Strands, EventBridge Scheduler |
+| AWS | Lambda, API Gateway, DynamoDB, Cognito, S3, Textract, Bedrock/Strands, EventBridge Scheduler |
 | Local services | Dynalite, cognito-local |
 | Testing | Vitest, Supertest |
-| Infra | AWS SAM / CloudFormation |
+| Infrastructure | AWS SAM / CloudFormation |
 
 ## Repository structure
 
 ```text
 Catamenia/
-├── backend/                 Express API aur AWS infrastructure
-│   ├── src/routes/          thin HTTP routes
-│   ├── src/services/        plan, cycle, nutrition, menu, budget aur AI logic
-│   ├── src/data/            Indian dishes, foods/add-ons aur workouts
+├── backend/                 Express API and AWS infrastructure
+│   ├── src/routes/          HTTP routes
+│   ├── src/services/        plan, cycle, nutrition, menu, budget, and AI logic
+│   ├── src/data/            Indian dishes, foods/add-ons, and workouts
 │   ├── src/db/              DynamoDB single-table access
-│   ├── src/lambda/          API aur reminders Lambda handlers
-│   ├── tests/               unit aur integration tests
+│   ├── src/lambda/          API and reminders Lambda handlers
+│   ├── tests/               unit and integration tests
 │   └── template.yaml        SAM/AWS resources
-└── mobile/                  Expo mobile/web app
+└── mobile/                  Expo mobile and web app
     ├── src/app/             Expo Router screens
-    ├── src/components/      shared UI aur aura
+    ├── src/components/      shared UI and aura
     ├── src/hooks/           React Query hooks
-    ├── src/lib/             API, auth, theme, menu aur day-plan helpers
-    └── assets/              app icons aur splash assets
+    ├── src/lib/             API, auth, theme, menu, and day-plan helpers
+    └── assets/              app icons and splash assets
 ```
 
-## Plan kaise banata hai
+## How a daily plan is created
 
-AI writing ke liye use hoti hai; meal choices, nutrition, budget aur safety ka main logic deterministic hai.
+AI is used for written coaching when enabled. Meal choices, nutrition, budget, and safety checks are computed by application logic.
 
 ```text
 Profile / menu / cycle / period / daily log
-                  |
-                  v
-Cycle phase + nutrition target + menu nutrition
-                  |
-                  v
-Budget engine -> cheapest useful add-ons
-Workout planner -> cycle-suitable workout
+                    |
+                    v
+Cycle phase + nutrition targets + menu nutrition
+                    |
+                    v
+Budget engine -> useful add-ons within budget
+Workout planner -> cycle-aware workout
 Sleep coach -> practical sleep habit
 Safety checks -> period/symptom alerts
-                  |
-                  v
+                    |
+                    v
 Computed plan + rule-based coach
-                  |
-                  +-> Bedrock/Strands optional AI rewrite
-                  |
-                  v
-Saved today plan
+                    |
+                    +-> Optional Bedrock/Strands coaching
+                    |
+                    v
+Saved plan for today
 ```
 
-Important invariants:
+Key behavior:
 
-- Profile, menu, period, daily log aur budget change hone par today plan refresh hota hai.
-- Plan refresh AI call ke bina deterministic re-plan hota hai.
-- Completed/ticked tasks preserve rehte hain. Ticked add-ons apne meal par remain karte hain.
-- Budget se zyada spend kabhi nahi hota.
-- More budget se coverage kam nahi hoti.
-- AI ko name, email ya phone nahi milta.
-- Flax + pumpkin menstrual aur follicular phases mein; sunflower + til ovulation aur luteal phases mein.
-- Winter mode winter foods add karta hai, cooling foods drop karta hai aur indoor workout/sleep tips adjust karta hai.
+- Changes to the profile, menu, period, daily log, or budget refresh today's plan.
+- Refreshing a plan does not require an AI call.
+- Completed tasks remain completed. Ticked add-ons stay with their meal.
+- Spending never exceeds the user's budget.
+- Increasing the budget never reduces nutrition coverage.
+- Personally identifying information (name, email, or phone) is not sent to Bedrock.
+- Flax and pumpkin seeds are used in menstrual and follicular phases; sunflower and sesame seeds (til) in ovulation and luteal phases.
+- Winter mode adds winter-season foods, removes cooling foods, moves walks indoors, and switches to winter health tips.
 
 ## Backend architecture
 
 ```text
-Mobile
-  |
-  | Cognito ID token
-  v
+Mobile app
+    |
+    | Cognito ID token
+    v
 API Gateway -> Lambda -> Express API
                            |
-                           ├── DynamoDB single-table
+                           ├── DynamoDB single table
                            ├── Cognito account operations
                            ├── Bedrock Nova + Strands
                            ├── S3 -> Textract/Bedrock menu scan
                            └── Expo push reminders
 
-EventBridge Scheduler (30 min)
-  -> Reminders Lambda
-  -> 8 AM local reminders / 2-day period heads-up
+EventBridge Scheduler (every 30 minutes)
+    -> Reminders Lambda
+    -> 8 AM local reminder / period heads-up within 2 days
 ```
 
-DynamoDB data ek table mein PARTITION `pk = USER#<id>` aur sort keys ke through store hota hai:
+User data is stored in one DynamoDB table, using `pk = USER#<id>` and sort keys such as:
 
 - `PROFILE`
 - `PERIOD#<id>`
@@ -150,19 +151,19 @@ DynamoDB data ek table mein PARTITION `pk = USER#<id>` aur sort keys ke through 
 - `MENU#<day>`
 - `PLAN#<YYYY-MM-DD>`
 
-Menu audit aur food estimate caching details ke liye [backend/README.md](backend/README.md) dekhein.
+For detailed service notes, menu analysis, food estimate caching, and the full API reference, see [backend/README.md](backend/README.md).
 
 ## Mobile design
 
 - Warm cream base: `#F8F3EF`
-- Phase-tinted drifting aura blobs
-- Frosted glass cards
+- Phase-tinted drifting aura
+- Frosted-glass cards
 - Instrument Serif headings with italic accents
 - Plus Jakarta Sans body text
-- Thin Ionicons aur deep plum pill buttons
-- Soft enter, press aur tab transitions
+- Thin Ionicons and deep-plum pill buttons
+- Soft entrance, press, and tab transitions
 
-Shared UI [mobile/src/components/ui.tsx](mobile/src/components/ui.tsx) aur theme [mobile/src/lib/theme.ts](mobile/src/lib/theme.ts) mein hai.
+Shared UI lives in [mobile/src/components/ui.tsx](mobile/src/components/ui.tsx), and theme tokens are in [mobile/src/lib/theme.ts](mobile/src/lib/theme.ts).
 
 ## Local setup
 
@@ -170,10 +171,10 @@ Shared UI [mobile/src/components/ui.tsx](mobile/src/components/ui.tsx) aur theme
 
 - Node.js 22+
 - npm
-- Expo Go for phone testing
-- AWS CLI aur SAM CLI optional: sirf AWS deploy ke liye
+- Expo Go for testing on a phone
+- AWS CLI and SAM CLI (only required for AWS deployment)
 
-### 1. Backend start
+### 1. Start the backend
 
 ```bash
 cd backend
@@ -182,15 +183,17 @@ cp .env.example .env
 npm run dev
 ```
 
-Ye start karta hai:
+This starts:
 
-- API: `http://localhost:4000`
-- DynamoDB: `http://localhost:8000`
-- Cognito local: `http://localhost:9229`
+- API at `http://localhost:4000`
+- Local DynamoDB at `http://localhost:8000`
+- Local Cognito at `http://localhost:9229`
 
-Data `backend/.local/` mein rahta hai. Local AI disabled hai aur confirmation codes terminal par print hoti hain.
+Local data is stored in `backend/.local/`. AI is disabled locally by default. Local Cognito prints sign-up confirmation codes in the terminal.
 
-### 2. Mobile start
+### 2. Start the mobile app
+
+For web:
 
 ```bash
 cd mobile
@@ -198,15 +201,15 @@ npm install
 npx expo start --web
 ```
 
-Phone par test karna ho:
+For a phone:
 
 ```bash
 npx expo start
 ```
 
-Mac aur phone same Wi-Fi par rakhein, QR code scan karein, aur backend dev host se automatically connect ho jayega.
+Keep the phone and development computer on the same Wi-Fi network, then scan the QR code. In development, the app discovers the backend through the Expo development host.
 
-Release build ke liye `mobile/.env` mein public API URL set karein:
+For a release build, set the public API URL in `mobile/.env`:
 
 ```env
 EXPO_PUBLIC_API_URL=https://<api-gateway-id>.execute-api.<region>.amazonaws.com
@@ -228,7 +231,7 @@ BEDROCK_VISION_MODEL_ID
 MENU_SCAN_BUCKET
 ```
 
-Smoke test aur local AWS mode ke liye extra variables `.env.example` aur [backend/README.md](backend/README.md) mein documented hain.
+Additional variables for smoke tests and local AWS mode are documented in `.env.example` and [backend/README.md](backend/README.md).
 
 ### Mobile
 
@@ -236,26 +239,26 @@ Smoke test aur local AWS mode ke liye extra variables `.env.example` aur [backen
 EXPO_PUBLIC_API_URL
 ```
 
-Ye public value hai. Secrets `.env` mein commit nahi karni hain.
+This is a public configuration value. Never commit secrets in environment files.
 
-## Checks aur testing
+## Checks and tests
 
-Har backend/mobile change ke baad:
+Run the backend tests, mobile type check, and lint after making changes:
 
 ```bash
-# backend
+# Backend
 cd backend
 npm test
 
-# mobile
+# Mobile
 cd mobile
 npx tsc --noEmit
 CI=1 npx expo lint
 ```
 
-Backend tests local in-memory DynamoDB aur Cognito flow cover karte hain.
+Backend tests cover unit and integration behavior using local test services.
 
-## AWS deploy
+## Deploy to AWS
 
 ```bash
 aws configure
@@ -264,62 +267,62 @@ sam build
 sam deploy
 ```
 
-Deploy ke baad SAM outputs se:
+The deployment outputs include:
 
 - `ApiUrl`
 - `UserPoolId`
 - `UserPoolClientId`
 - `MenuScanBucketName`
 
-milenge. `ApiUrl` release mobile env mein set karein aur deployed API check karein:
+Set `ApiUrl` as the mobile release environment's `EXPO_PUBLIC_API_URL`, then check the deployed API:
 
 ```bash
 cd backend
 npm run smoke
 ```
 
-AWS region aur Bedrock/Textract behavior ke details [backend/README.md](backend/README.md) mein hain.
+For AWS region, Bedrock, and Textract details, see [backend/README.md](backend/README.md).
 
-**Abhi deployed nahi hai.** AWS deployment ke liye owner ko apna AWS login aur approved configure/deploy process use karna hai.
+**The AWS stack has not been deployed yet.** Deployment requires the project owner's AWS account and credentials.
 
 ## API overview
 
 | Method | Route | Purpose |
 |---|---|---|
-| `GET /api/auth/me` | Auth | Current user/profile |
-| `GET / PUT /api/profile` | Profile | Profile aur onboarding |
-| `GET /api/cycle/status` | Cycle | Current phase/day |
-| `GET / POST /api/cycle/periods` | Period | Period history/list/save |
-| `GET / PUT / DELETE /api/logs/:date` | Check-in | Daily log |
-| `GET / PUT /api/menu` | Menu | Weekly menu |
-| `POST /api/menu/analyze` | Menu | Nutrition aur dish swaps |
-| `POST /api/menu/scan/upload-url` | Menu scan | Presigned photo upload URL |
-| `POST /api/menu/scan` | Menu scan | Weekly timetable draft |
-| `POST / GET /api/plans/today` | Plan | Create/get today's plan |
-| `PATCH /api/plans/:date/tasks/:key` | Plan | Tick/untick task |
-| `PUT /api/plans/today/budget` | Budget | Today's budget update |
+| `GET /api/auth/me` | Auth | Get the current user and profile |
+| `GET / PUT /api/profile` | Profile | Read or update profile and onboarding data |
+| `GET /api/cycle/status` | Cycle | Get current cycle phase and day |
+| `GET / POST /api/cycle/periods` | Period | List or log periods |
+| `GET / PUT / DELETE /api/logs/:date` | Check-in | Read, save, or delete a daily log |
+| `GET / PUT /api/menu` | Menu | Read or update the weekly menu |
+| `POST /api/menu/analyze` | Menu | Analyze nutrition and suggest dish swaps |
+| `POST /api/menu/scan/upload-url` | Menu scan | Get a presigned photo upload URL |
+| `POST /api/menu/scan` | Menu scan | Create a weekly timetable draft |
+| `POST / GET /api/plans/today` | Plan | Create or get today's plan |
+| `PATCH /api/plans/:date/tasks/:key` | Plan | Mark a task done or not done |
+| `PUT /api/plans/today/budget` | Budget | Update today's budget and add-ons |
 
-Full route list aur payloads ke liye [backend/README.md](backend/README.md) dekhein.
+See [backend/README.md](backend/README.md) for all routes and request details.
 
 ## Release status
 
 Ready:
 
-- Mobile app structure aur branded assets
+- Mobile app structure and branded assets
 - Android package: `com.catamenia.app`
 - iOS bundle identifier: `com.catamenia.app`
-- AWS SAM infrastructure
-- Local backend/mobile development
+- AWS SAM infrastructure template
+- Local backend and mobile development
 
-AWS/APK release ke baad pending:
+Remaining before an AWS/APK release:
 
-1. `aws configure`
-2. `sam build && sam deploy`
-3. `EXPO_PUBLIC_API_URL` set karna
-4. `eas.json` preview profile add karna
-5. EAS project initialize aur APK build karna
-6. 50 se zyada daily sign-up emails ke liye SES configure karna
+1. Configure AWS credentials.
+2. Run `sam build && sam deploy`.
+3. Set `EXPO_PUBLIC_API_URL`.
+4. Add an EAS preview profile in `eas.json`.
+5. Initialize the EAS project and build the APK.
+6. Configure Amazon SES if more than 50 sign-up emails per day are needed.
 
 ## Safety
 
-Catamenia lifestyle prevention aur education ke liye hai. Ye medical diagnosis, treatment ya urgent care ka replacement nahi hai.
+Catamenia supports lifestyle prevention and education. It is not a substitute for medical diagnosis, treatment, or urgent care.
